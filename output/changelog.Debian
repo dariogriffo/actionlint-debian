@@ -1,0 +1,31 @@
+actionlint (FULL_VERSION) stable; urgency=low
+
+  ## v1.7.12 (2026-03-30)
+
+  - Support the `timezone` configuration in `on.schedule`, with checks for
+    IANA timezone strings. The timezone database is now embedded in the
+    executable, so the binary is slightly larger. (#641)
+  - Support the `jobs.<job_name>.environment.deployment` configuration. (#639)
+  - Support the `macos-26-intel` runner label. (#629)
+  - Fix the outdated table of webhook activity types.
+  - Support Go 1.26 and drop Go 1.24.
+  - Update the popular actions data set to the latest.
+
+  ## v1.7.11 (2026-02-14)
+
+  - Support the `case()` function in expressions. (#612, #614)
+  - Support the `macos-26-large` and `windows-2025-vs2026` runner labels.
+  - Artifact attestations for the released binaries
+    (`gh attestation verify --repo rhysd/actionlint <file>`). (#608)
+  - Report path filters starting with `./`, which never match. (#521)
+  - Fix comparing matrix items when one is a superset of another. (#523)
+  - Fix a stack overflow on a recursive anchor in matrix items. (#610)
+  - Disable shellcheck rule SC2153 to avoid a false positive. (#573)
+
+  ## v1.7.10 (2025-12-30)
+
+  - Support YAML anchors and aliases in workflow files, and report unused
+    and undefined anchors. (#133)
+
+  Older entries have been trimmed. The complete upstream changelog lives at
+  https://github.com/rhysd/actionlint/blob/main/CHANGELOG.md

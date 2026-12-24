@@ -1,0 +1,25 @@
+Source: actionlint
+Section: devel
+Priority: optional
+Maintainer: Dario Griffo <dariogriffo@gmail.com>
+Build-Depends: debhelper-compat (= 13), wget, ca-certificates
+Standards-Version: 4.6.2
+Homepage: https://github.com/rhysd/actionlint
+Rules-Requires-Root: no
+
+Package: actionlint
+Architecture: amd64 arm64 i386 armhf
+Depends: ${misc:Depends}
+Recommends: shellcheck
+Suggests: pyflakes3
+Description: static checker for GitHub Actions workflow files
+ actionlint checks GitHub Actions workflow files (.github/workflows/*.yml)
+ for syntax errors, type errors in expressions, invalid action inputs,
+ bad cron syntax, unknown runner labels, script injection risks and more,
+ and reports each problem with its position in the file.
+ .
+ Run it from the root of a repository with no arguments to check every
+ workflow. The package includes the man page. When shellcheck is installed,
+ actionlint also checks the shell scripts in run: steps. Python run: steps are
+ checked with pyflakes, which Debian and Ubuntu install as pyflakes3: pass
+ -pyflakes pyflakes3 to enable it.

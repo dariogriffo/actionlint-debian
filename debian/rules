@@ -1,0 +1,46 @@
+#!/usr/bin/make -f
+DEB_HOST_ARCH ?= $(shell dpkg-architecture -qDEB_HOST_ARCH)
+ACTIONLINT_VERSION := $(shell dpkg-parsechangelog -S Version | sed 's/[-~].*//')
+
+%:
+	dh $@
+
+override_dh_auto_configure:
+
+# Upstream's static release binaries are repackaged, not compiled here.
+override_dh_auto_build:
+	@arch="$(DEB_HOST_ARCH)"; \
+	case "$$arch" in \
+		amd64) REL="actionlint_$(ACTIONLINT_VERSION)_linux_amd64" ;; \
+		arm64) REL="actionlint_$(ACTIONLINT_VERSION)_linux_arm64" ;; \
+		i386)  REL="actionlint_$(ACTIONLINT_VERSION)_linux_386" ;; \
+		armhf) REL="actionlint_$(ACTIONLINT_VERSION)_linux_armv6" ;; \
+		*) echo "Unsupported architecture: $$arch"; exit 1 ;; \
+	esac; \
+	echo "Downloading $$REL..."; \
+	wget -q "https://github.com/rhysd/actionlint/releases/download/v$(ACTIONLINT_VERSION)/$$REL.tar.gz"; \
+	mkdir -p "$$REL"; \
+	tar -xf "$$REL.tar.gz" -C "$$REL"; \
+	rm -f "$$REL.tar.gz"; \
+	[ -f "$$REL/actionlint" ] && [ -f "$$REL/man/actionlint.1" ] || { echo "Unexpected tarball layout in $$REL"; exit 1; }; \
+	echo "$$REL" > .actionlint_release_name
+
+override_dh_auto_install:
+	@REL=$$(cat .actionlint_release_name); \
+	install -D -m 755 "$$REL/actionlint" debian/actionlint/usr/bin/actionlint; \
+	install -D -m 644 "$$REL/man/actionlint.1" debian/actionlint/usr/share/man/man1/actionlint.1
+
+override_dh_auto_test:
+
+override_dh_auto_clean:
+	@if [ -f .actionlint_release_name ]; then \
+		rm -rf "$$(cat .actionlint_release_name)" .actionlint_release_name || true; \
+	fi
+
+# Go binary: nothing to strip, no shared libraries, and dwz aborts on Go's
+# compressed debug sections (trap 2).
+override_dh_strip:
+
+override_dh_dwz:
+
+override_dh_shlibdeps:
